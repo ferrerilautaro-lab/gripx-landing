@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>GRIPX Staff · Pedidos y etiquetas</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2374ACDF' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="staff.css?v=2">
+</head>
+<body>
+  <!-- BLOQUEO -->
+  <section class="lock" data-lock>
+    <form class="lock__box" data-lock-form>
+      <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="5"/></svg> GRIP<b>X</b> <span>Staff</span></p>
+      <label for="pin">PIN de acceso</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required>
+      <p class="lock__err" data-lock-err role="alert"></p>
+      <button class="btn btn--primary" type="submit">Entrar</button>
+      <p class="lock__note">Los pedidos se guardan solo en este navegador. Exportá un respaldo seguido.</p>
+    </form>
+  </section>
+
+  <div class="app" data-app hidden>
+    <header class="bar">
+      <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="5"/></svg> GRIP<b>X</b> <span>Staff</span></p>
+      <div class="bar__actions">
+        <button class="btn btn--primary" type="button" data-open-import>Importar de WhatsApp</button>
+        <button class="btn btn--ghost" type="button" data-new-order>Pedido manual</button>
+        <button class="btn btn--ghost" type="button" data-print-selected disabled>Imprimir etiquetas</button>
+        <details class="menu">
+          <summary class="btn btn--ghost" aria-label="Más opciones">Más</summary>
+          <div class="menu__list">
+            <button type="button" data-export-json>Exportar respaldo</button>
+            <label class="menu__file">Importar respaldo<input type="file" accept="application/json" data-import-json hidden></label>
+            <button type="button" data-export-csv>Exportar a Excel (CSV)</button>
+            <button type="button" data-open-settings>Ajustes</button>
+            <button type="button" data-lock-now>Bloquear</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="summary" aria-label="Resumen">
+        <div class="filters" role="tablist" aria-label="Filtrar por estado" data-filters></div>
+        <div class="kpis">
+          <p><span data-kpi-units>0</span><i data-kpi-units-label> soportes vendidos</i></p>
+          <p><span data-kpi-money>$0</span> cobrados</p>
+        </div>
+      </section>
+
+      <div class="toolbar">
+        <input class="search" type="search" placeholder="Buscar por nombre, pedido, localidad o teléfono" aria-label="Buscar pedidos" data-search>
+        <label class="check-all"><input type="checkbox" data-check-all> Seleccionar visibles</label>
+      </div>
+
+      <p class="backup-warn" data-backup-warn hidden>Hace más de 3 días que no exportás un respaldo. <button class="link" type="button" data-export-json>Exportar ahora</button></p>
+
+      <ul class="orders" data-orders></ul>
+      <div class="empty" data-empty hidden>
+        <h2>Todavía no hay pedidos.</h2>
+        <p>Cuando un cliente compra en la web, te llega un WhatsApp con un código de pedido. Copiá el mensaje entero y pegalo en <b>Importar de WhatsApp</b>.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- IMPORTAR -->
+  <dialog class="dlg" data-dlg-import>
+    <form method="dialog" class="dlg__body" data-import-form>
+      <h2>Importar pedido de WhatsApp</h2>
+      <p class="muted">Copiá el mensaje completo del cliente (incluye la línea "Código de pedido") y pegalo acá.</p>
+      <textarea rows="8" data-import-text placeholder="Hola GRIPX! Quiero hacer este pedido…"></textarea>
+      <div class="preview" data-import-preview></div>
+      <div class="dlg__foot">
+        <button class="btn btn--ghost" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn btn--primary" type="button" data-import-confirm disabled>Agregar pedido</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- EDITAR / NUEVO -->
+  <dialog class="dlg dlg--wide" data-dlg-order>
+    <form class="dlg__body" data-order-form>
+      <h2 data-order-title>Pedido</h2>
+      <div class="grid">
+        <div class="field"><label>Pedido</label><input name="id" readonly></div>
+        <div class="field"><label>Estado</label><select name="estado" data-estado-select></select></div>
+        <div class="field"><label>Cantidad</label><input name="q" type="number" min="1" max="50" required></div>
+        <div class="field"><label>Total cobrado</label><input name="tot" type="number" min="0" step="1" required></div>
+        <div class="field span2"><label>Nombre y apellido</label><input name="n" required></div>
+        <div class="field"><label>Celular</label><input name="tel" required></div>
+        <div class="field"><label>DNI</label><input name="dni"></div>
+        <div class="field span2"><label>Calle y número</label><input name="dir" required></div>
+        <div class="field"><label>Piso / depto</label><input name="dep"></div>
+        <div class="field"><label>Código postal</label><input name="cp" required></div>
+        <div class="field"><label>Localidad</label><input name="loc" required></div>
+        <div class="field"><label>Provincia</label><input name="prov" required></div>
+        <div class="field"><label>Pago</label><select name="pago"><option>Transferencia</option><option>Mercado Pago</option><option>Efectivo</option></select></div>
+        <div class="field"><label>Transportista</label><input name="carrier" list="carriers" placeholder="Correo Argentino"></div>
+        <div class="field span2"><label>N.º de seguimiento</label><input name="tracking"></div>
+        <div class="field span2"><label>Aclaración del cliente</label><input name="nota"></div>
+        <div class="field span4"><label>Notas internas</label><textarea name="interna" rows="2"></textarea></div>
+      </div>
+      <datalist id="carriers"><option>Correo Argentino</option><option>Andreani</option><option>OCA</option><option>Moto / retiro en mano</option></datalist>
+      <ol class="history" data-history></ol>
+      <div class="dlg__foot">
+        <button class="btn btn--danger" type="button" data-delete-order>Eliminar</button>
+        <span class="grow"></span>
+        <button class="btn btn--ghost" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- WHATSAPP -->
+  <dialog class="dlg" data-dlg-wa>
+    <div class="dlg__body">
+      <h2>Escribirle a <span data-wa-name></span></h2>
+      <div class="tpl-tabs" role="tablist" data-wa-tabs></div>
+      <textarea rows="10" data-wa-text></textarea>
+      <p class="muted" data-wa-hint></p>
+      <div class="dlg__foot">
+        <button class="btn btn--ghost" type="button" data-close>Cerrar</button>
+        <button class="btn btn--ghost" type="button" data-wa-copy>Copiar</button>
+        <button class="btn btn--primary" type="button" data-wa-send>Abrir WhatsApp</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- AJUSTES -->
+  <dialog class="dlg dlg--wide" data-dlg-settings>
+    <form class="dlg__body" data-settings-form>
+      <h2>Ajustes</h2>
+      <h3>Remitente (sale en las etiquetas)</h3>
+      <div class="grid">
+        <div class="field span2"><label>Nombre</label><input name="rNombre"></div>
+        <div class="field"><label>Teléfono</label><input name="rTel"></div>
+        <div class="field"><label>CUIT / DNI</label><input name="rDoc"></div>
+        <div class="field span2"><label>Dirección</label><input name="rDir"></div>
+        <div class="field"><label>Localidad</label><input name="rLoc"></div>
+        <div class="field"><label>CP · Provincia</label><input name="rCp"></div>
+      </div>
+      <h3>Datos para transferencias (van en el mensaje de pago)</h3>
+      <div class="grid">
+        <div class="field"><label>Alias</label><input name="alias"></div>
+        <div class="field span2"><label>CBU / CVU</label><input name="cbu" inputmode="numeric"></div>
+        <div class="field"><label>Banco</label><input name="banco"></div>
+        <div class="field span2"><label>Titular</label><input name="titular"></div>
+        <div class="field span2"><label>Link de seguimiento <small>usa {n} para el número</small></label><input name="trackUrl" placeholder="https://…{n}"></div>
+      </div>
+      <h3>Etiquetas</h3>
+      <div class="grid">
+        <div class="field span2"><label>Formato de impresión</label>
+          <select name="labelFmt"><option value="thermal">Térmica 10 × 15 cm (una por hoja)</option><option value="a4">A4 con 4 etiquetas</option></select></div>
+      </div>
+      <h3>Acceso</h3>
+      <div class="grid">
+        <div class="field span2"><label>Nuevo PIN <small>dejalo vacío para no cambiarlo</small></label><input name="newPin" type="password" inputmode="numeric" autocomplete="new-password" minlength="4"></div>
+      </div>
+      <div class="dlg__foot">
+        <button class="btn btn--ghost" type="button" data-close>Cancelar</button>
+        <button class="btn btn--primary" type="submit">Guardar ajustes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+  <div class="print-area" data-print-area aria-hidden="true"></div>
+
+  <script src="../js/config.js?v=14"></script>
+  <script src="staff.js?v=2"></script>
+</body>
+</html>
